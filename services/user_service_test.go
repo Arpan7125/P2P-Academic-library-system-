@@ -50,34 +50,34 @@ func TestCalculateReputation(t *testing.T) {
 			uploads:   50,
 			downloads: 30,
 			avgRating: 4.5,
-			expected:  50*2 - 30 + int(4.5*10), // 100 - 30 + 45 = 115
+			expected:  115, // 100 - 30 + 45 = 115
 		},
 		{
 			name:      "leecher",
 			uploads:   5,
 			downloads: 50,
 			avgRating: 2.0,
-			expected:  5*2 - 50 + int(2.0*10), // 10 - 50 + 20 = -20
+			expected:  -20, // 10 - 50 + 20 = -20
 		},
 		{
 			name:      "neutral",
 			uploads:   20,
 			downloads: 20,
 			avgRating: 3.0,
-			expected:  20*2 - 20 + int(3.0*10), // 40 - 20 + 30 = 50
+			expected:  50, // 40 - 20 + 30 = 50
 		},
 		{
 			name:      "high_contributor",
 			uploads:   100,
 			downloads: 10,
 			avgRating: 5.0,
-			expected:  100*2 - 10 + int(5.0*10), // 200 - 10 + 50 = 240
+			expected:  240, // 200 - 10 + 50 = 240
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := CalculateReputation(tt.uploads, tt.downloads, tt.avgRating)
+			got := CalculateReputation(tt.uploads, tt.downloads, tt.avgRating, 0.0)
 			if got != tt.expected {
 				t.Errorf("CalculateReputation(%d, %d, %.1f) = %d; want %d",
 					tt.uploads, tt.downloads, tt.avgRating, got, tt.expected)

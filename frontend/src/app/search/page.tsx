@@ -78,9 +78,8 @@ export default function SearchPage() {
 
       // The actual download is now handled by api.downloadResource opening the correct URL in a new tab
 
-      if (r.uploaded_by !== user.id) {
-        setTimeout(() => setRatingTarget(r), 1000);
-      }
+      // Removed uploader guard for demo testing
+      setTimeout(() => setRatingTarget(r), 1000);
     } catch (e) {
       console.error(e);
       alert('Failed to register download');

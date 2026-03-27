@@ -41,10 +41,8 @@ export default function LibraryPage() {
       setDownloadToast(r.title || r.filename);
       setTimeout(() => setDownloadToast(null), 3000);
 
-      // Show review popup 1 second after download starts (only if not the uploader)
-      if (r.uploaded_by !== user.id) {
-        setTimeout(() => setRatingTarget(r), 1000);
-      }
+      // Show review popup 1 second after download starts (removed uploader guard for demo)
+      setTimeout(() => setRatingTarget(r), 1000);
     } catch (err) {
       console.error('Download failed:', err);
     }

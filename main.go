@@ -13,7 +13,9 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/rs/cors"
 
+	"p2p-library/analytics"
 	"p2p-library/handlers"
+	"p2p-library/middleware"
 	"p2p-library/models"
 	"p2p-library/services"
 	"p2p-library/store"
@@ -23,10 +25,18 @@ func main() {
 	// Initialize storage
 	memoryStore := store.NewMemoryStore()
 
+	// Initialize Analytics Worker Pool (e.g. 5 workers, 100 queue size)
+	workerPool := analytics.NewWorkerPool(5, 100)
+	workerPool.Start()
+	defer workerPool.Stop()
+
+	// Initialize security middlewares
+	rateLimiter := middleware.NewRateLimiter(5, 20) // 5 tokens/sec, max 20 burst
+
 	// Initialize services
 	userService := services.NewUserService(memoryStore)
 	libraryService := services.NewLibraryService(memoryStore, userService)
-	reputationService := services.NewReputationService(memoryStore)
+	reputationService := services.NewReputationService(memoryStore, workerPool)
 	searchService := services.NewSearchService(memoryStore)
 
 	// Seed demo data only on first boot (when data/users.json is empty or absent)
@@ -51,6 +61,9 @@ func main() {
 
 	// Setup router
 	router := mux.NewRouter()
+
+	// Apply Rate Limiter middleware to all routes
+	router.Use(rateLimiter.RateLimitMiddleware)
 
 	// API routes
 	apiHandler.SetupRoutes(router)

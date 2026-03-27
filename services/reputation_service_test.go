@@ -11,7 +11,7 @@ import (
 func setupReputationTest() (*ReputationService, *UserService, *store.MemoryStore) {
 	memStore := store.NewMemoryStore()
 	userService := NewUserService(memStore)
-	repService := NewReputationService(memStore)
+	repService := NewReputationService(memStore, nil)
 	return repService, userService, memStore
 }
 

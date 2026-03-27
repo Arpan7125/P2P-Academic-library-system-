@@ -35,6 +35,7 @@ type User struct {
 	TotalUploads   int     `json:"total_uploads"`   // Number of resources uploaded
 	TotalDownloads int     `json:"total_downloads"` // Number of resources downloaded
 	AverageRating  float64 `json:"average_rating"`  // Average rating received
+	RatingStdDev   float64 `json:"rating_std_dev"`  // Statistical variance of ratings
 
 	// Timestamps
 	CreatedAt    time.Time `json:"created_at"`     // Account creation
@@ -116,6 +117,7 @@ func NewUser(id UserID, username, email string) *User {
 		TotalUploads:   0,
 		TotalDownloads: 0,
 		AverageRating:  0,
+		RatingStdDev:   0,
 		CreatedAt:      now,
 		LastActiveAt:   now,
 		Status:         StatusOffline,

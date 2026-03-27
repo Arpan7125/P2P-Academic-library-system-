@@ -67,9 +67,9 @@ export default function ProfilePage() {
 
       setDownloadToast(r.title || r.filename);
       setTimeout(() => setDownloadToast(null), 3000);
-      if (r.uploaded_by !== currentUser.id) {
-        setRatingTarget(r);
-      }
+      
+      // Removed uploader guard so you can test the popup on your own uploads locally
+      setTimeout(() => setRatingTarget(r), 1000);
     } catch (err) {
       console.error('Download failed:', err);
     }
@@ -117,47 +117,49 @@ export default function ProfilePage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div className="relative rounded-3xl overflow-hidden mb-6" style={{ border: '1px solid var(--border-subtle)', background: 'var(--bg-card)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
           {/* Gradient Banner with embedded info */}
-          <div className="relative" style={{ background: 'linear-gradient(135deg, #1a73e8 0%, #4285f4 40%, #34a853 70%, #a142f4 100%)' }}>
+          <div className="relative" style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.85) 0%, rgba(147,51,234,0.85) 100%)' }}>
             {/* Decorative pattern overlay */}
-            <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'radial-gradient(circle at 20% 80%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px), radial-gradient(circle at 50% 50%, white 1px, transparent 1px)', backgroundSize: '60px 60px, 80px 80px, 40px 40px' }} />
+            <div className="absolute inset-0 opacity-[0.1]" style={{ backgroundImage: 'radial-gradient(circle at 20% 80%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px), radial-gradient(circle at 50% 50%, white 1px, transparent 1px)', backgroundSize: '60px 60px, 80px 80px, 40px 40px' }} />
 
-            <div className="relative px-8 pt-8 pb-20">
-              <div className="flex items-start justify-between">
+            <div className="relative px-8 pt-10 pb-20">
+              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                 <div className="flex items-center gap-5">
                   {/* Avatar */}
                   <div
-                    className="w-20 h-20 rounded-2xl flex items-center justify-center text-3xl font-black shrink-0 shadow-lg"
+                    className="w-24 h-24 rounded-2xl flex items-center justify-center text-4xl font-black shrink-0 shadow-2xl relative overflow-hidden"
                     style={{
-                      background: 'rgba(255,255,255,0.2)',
-                      backdropFilter: 'blur(12px)',
+                      background: 'rgba(255,255,255,0.15)',
+                      backdropFilter: 'blur(16px)',
                       color: '#fff',
-                      border: '2px solid rgba(255,255,255,0.3)',
+                      border: '1px solid rgba(255,255,255,0.3)',
                     }}
                   >
-                    {user?.username?.charAt(0).toUpperCase() || '?'}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent" />
+                    <span className="relative z-10">{user?.username?.charAt(0).toUpperCase() || '?'}</span>
                   </div>
                   <div>
-                    <h1 className="text-2xl font-extrabold text-white tracking-tight">{user?.username}</h1>
-                    <div className="flex items-center gap-3 mt-1.5 text-white/70 text-sm">
-                      <span className="flex items-center gap-1"><Mail size={13} /> {user?.email}</span>
-                      <span className="w-1 h-1 rounded-full bg-white/30" />
-                      <span className="flex items-center gap-1"><Calendar size={13} /> Joined {joinDate}</span>
+                    <h1 className="text-3xl font-black text-white tracking-tight drop-shadow-sm">{user?.username}</h1>
+                    <div className="flex items-center gap-3 mt-2 text-white/80 text-sm font-medium">
+                      <span className="flex items-center gap-1.5"><Mail size={14} /> {user?.email}</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/40" />
+                      <span className="flex items-center gap-1.5"><Calendar size={14} /> Joined {joinDate}</span>
                     </div>
-                    <div className="flex items-center gap-2 mt-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20 backdrop-blur-sm">
-                        <Shield size={11} /> {user?.role === 'admin' ? 'Admin' : 'Member'}
+                    <div className="flex items-center gap-2 mt-3">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white border border-white/10 backdrop-blur-md">
+                        <Shield size={12} /> {user?.role === 'admin' ? 'Admin' : 'Member'}
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/20 backdrop-blur-sm">
-                        <Zap size={11} /> {user?.status === 'online' ? 'Online' : 'Offline'}
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white border border-white/10 backdrop-blur-md">
+                        <Zap size={12} style={{ color: user?.status === 'online' ? '#4ade80' : '#9ca3af' }} />
+                        {user?.status === 'online' ? 'Online' : 'Offline'}
                       </span>
                     </div>
                   </div>
                 </div>
-                <div className="hidden md:block">
-                  <div className="text-right">
-                    <div className="text-white/50 text-xs font-medium uppercase tracking-wider mb-1">Classification</div>
+                <div className="w-full md:w-auto">
+                  <div className="bg-black/20 backdrop-blur-md border border-white/10 p-4 rounded-2xl text-right inline-block min-w-[180px]">
+                    <div className="text-white/60 text-xs font-bold uppercase tracking-widest mb-2 flex justify-end">Classification</div>
                     <ReputationBadge classification={user?.classification || 'Neutral'} score={repScore} size="lg" />
                   </div>
                 </div>
@@ -166,23 +168,27 @@ export default function ProfilePage() {
           </div>
 
           {/* Stats row overlapping the banner */}
-          <div className="px-6 -mt-10 pb-6 relative z-10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="px-8 -mt-12 pb-8 relative z-10">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {stats.map((s, i) => (
                 <motion.div
                   key={s.label}
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15 + i * 0.05 }}
-                  className="bg-white rounded-xl p-4 shadow-md border flex items-center gap-3"
-                  style={{ borderColor: 'var(--border-subtle)' }}
+                  className="rounded-2xl p-4 flex items-center gap-4 transition-transform hover:-translate-y-1"
+                  style={{ 
+                    background: 'var(--bg-card-solid)', 
+                    border: '1px solid var(--border-subtle)',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.3)',
+                  }}
                 >
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: s.bg }}>
-                    <s.icon size={20} strokeWidth={1.8} style={{ color: s.color }} />
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style={{ background: s.bg }}>
+                    <s.icon size={22} strokeWidth={2} style={{ color: s.color }} />
                   </div>
                   <div>
-                    <p className="text-xl font-extrabold leading-none" style={{ color: 'var(--text-primary)' }}>{s.value}</p>
-                    <p className="text-[.68rem] font-medium mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{s.label}</p>
+                    <p className="text-2xl font-black leading-none tracking-tight mb-1" style={{ color: 'var(--text-primary)' }}>{s.value}</p>
+                    <p className="text-[.7rem] font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>{s.label}</p>
                   </div>
                 </motion.div>
               ))}

@@ -196,9 +196,9 @@ export default function LandingPage() {
         }}
       >
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ background: 'linear-gradient(135deg, var(--accent), #04b490)' }}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.2">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-white"
+            style={{ boxShadow: '0 0 20px rgba(255,255,255,0.2)' }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="black" strokeWidth="2.2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
           </div>
@@ -228,53 +228,99 @@ export default function LandingPage() {
         className="relative min-h-screen flex items-center justify-center text-center px-6"
         style={{ y: heroY, opacity: heroOpacity }}
       >
-        {/* BG gradient orbs */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
-          <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(26,115,232,0.08) 0%, transparent 70%)' }} />
-          <div className="absolute -bottom-60 -left-40 w-[700px] h-[700px] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(161,66,244,0.06) 0%, transparent 70%)' }} />
-          <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full"
-            style={{ background: 'radial-gradient(circle, rgba(4,180,144,0.05) 0%, transparent 70%)' }} />
+        {/* Dark Monochrome Abstract 3D Background */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden style={{ perspective: 1000 }}>
+          {/* Animated Glow Orbs (White/Gray flares) */}
+          <motion.div 
+            className="absolute -top-40 -right-40 w-[800px] h-[800px] rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 60%)' }} 
+            animate={{ scale: [1, 1.1, 1], x: [0, -50, 0], y: [0, 50, 0] }}
+            transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.div 
+            className="absolute -bottom-60 -left-40 w-[900px] h-[900px] rounded-full"
+            style={{ background: 'radial-gradient(circle, rgba(200, 200, 200, 0.05) 0%, transparent 60%)' }} 
+            animate={{ scale: [1, 1.2, 1], x: [0, 80, 0], y: [0, -40, 0] }}
+            transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+          />
+          
+          {/* 3D Geometric Wireframe Grid (Monochrome) */}
+          <motion.div
+            className="absolute inset-0 w-full h-[200vh] origin-bottom opacity-10"
+            style={{
+              backgroundImage: 'linear-gradient(to right, rgba(255, 255, 255, 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 1px, transparent 1px)',
+              backgroundSize: '80px 80px',
+              transform: 'rotateX(75deg) translateY(100px) translateZ(-400px)',
+            }}
+            animate={{ backgroundPosition: ['0px 0px', '0px 80px'] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
+          />
         </div>
 
-        {/* Floating document cards (decorative) */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+        {/* 3D Floating document shards (Monochromatic Glass) */}
+        <div 
+          className="absolute inset-0 overflow-hidden pointer-events-none" 
+          aria-hidden 
+          style={{ perspective: 1200 }}
+        >
           {[
-            { top: '12%', left: '8%', rotate: -12, delay: 0, color: '#ea4335' },
-            { top: '18%', right: '10%', rotate: 8, delay: 0.4, color: '#4285f4' },
-            { bottom: '22%', left: '12%', rotate: 6, delay: 0.8, color: '#fbbc05' },
-            { bottom: '16%', right: '8%', rotate: -8, delay: 1.2, color: '#34a853' },
-            { top: '40%', left: '4%', rotate: -4, delay: 0.6, color: '#a142f4' },
-            { top: '35%', right: '5%', rotate: 10, delay: 1.0, color: '#1a73e8' },
+            { top: '12%', left: '8%', rotateZ: -12, rotateX: 15, rotateY: 25, z: -100, delay: 0, color: '#ffffff', size: 1.2 },
+            { top: '18%', right: '10%', rotateZ: 8, rotateX: -20, rotateY: -15, z: -50, delay: 0.4, color: '#cccccc', size: 1 },
+            { bottom: '22%', left: '12%', rotateZ: 6, rotateX: 30, rotateY: 10, z: -150, delay: 0.8, color: '#e5e5e5', size: 1.5 },
+            { bottom: '16%', right: '8%', rotateZ: -8, rotateX: -10, rotateY: 30, z: -80, delay: 1.2, color: '#999999', size: 0.9 },
+            { top: '40%', left: '4%', rotateZ: -4, rotateX: 20, rotateY: -25, z: -200, delay: 0.6, color: '#ffffff', size: 1.4 },
+            { top: '35%', right: '5%', rotateZ: 10, rotateX: -25, rotateY: 15, z: -120, delay: 1.0, color: '#d4d4d4', size: 1.1 },
           ].map((item, i) => (
             <motion.div
               key={i}
-              className="absolute w-14 h-18 rounded-lg"
+              className="absolute rounded-lg"
               style={{
-                ...item,
-                background: 'var(--bg-card-solid)',
-                border: '1px solid var(--border-subtle)',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.06)',
+                top: item.top,
+                left: item.left,
+                right: item.right,
+                bottom: item.bottom,
+                width: 56 * item.size,
+                height: 72 * item.size,
+                background: 'var(--bg-card)',
+                backdropFilter: 'blur(16px)',
+                border: '1px solid rgba(255,255,255,0.1)',
+                boxShadow: `0 20px 40px rgba(0,0,0,0.4), 0 0 20px ${item.color}33 inset, 0 0 0 1px ${item.color}44`,
+                transformStyle: 'preserve-3d'
               }}
-              initial={{ opacity: 0, y: 40, rotate: item.rotate * 2 }}
+              initial={{ 
+                opacity: 0, 
+                y: 100, 
+                rotateZ: item.rotateZ * 2,
+                rotateX: item.rotateX * 2,
+                rotateY: item.rotateY * 2,
+                z: item.z - 200
+              }}
               animate={{
-                opacity: 0.6,
-                y: [0, -12, 0],
-                rotate: item.rotate,
+                opacity: [0, 0.8, 0.8],
+                y: [100, -20, 20, -20],
+                rotateZ: [item.rotateZ, item.rotateZ + 15, item.rotateZ - 10, item.rotateZ],
+                rotateX: [item.rotateX, item.rotateX - 20, item.rotateX + 20, item.rotateX],
+                rotateY: [item.rotateY, item.rotateY + 20, item.rotateY - 20, item.rotateY],
+                z: [item.z, item.z + 50, item.z - 50, item.z]
               }}
               transition={{
-                opacity: { delay: 0.5 + item.delay, duration: 0.8 },
-                y: { delay: 0.5 + item.delay, duration: 5, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { delay: 0.5 + item.delay, duration: 0.8 },
+                opacity: { delay: 0.5 + item.delay, duration: 2 },
+                y: { delay: 0.5 + item.delay, duration: 12 + i * 2, repeat: Infinity, ease: 'easeInOut' },
+                rotateZ: { delay: 0.5 + item.delay, duration: 15 + i * 3, repeat: Infinity, ease: 'easeInOut' },
+                rotateX: { delay: 0.5 + item.delay, duration: 14 + i * 2, repeat: Infinity, ease: 'easeInOut' },
+                rotateY: { delay: 0.5 + item.delay, duration: 18 + i * 4, repeat: Infinity, ease: 'easeInOut' },
+                z: { delay: 0.5 + item.delay, duration: 20 + i * 2, repeat: Infinity, ease: 'easeInOut' }
               }}
             >
-              {/* Mini doc lines */}
-              <div className="p-2 space-y-1.5">
-                <div className="w-full h-1 rounded-full" style={{ background: item.color, opacity: 0.6 }} />
-                <div className="w-3/4 h-0.5 rounded-full" style={{ background: 'var(--border-mid)' }} />
-                <div className="w-full h-0.5 rounded-full" style={{ background: 'var(--border-mid)' }} />
-                <div className="w-2/3 h-0.5 rounded-full" style={{ background: 'var(--border-mid)' }} />
+              {/* 3D inner elements */}
+              <div 
+                className="p-3 space-y-2 translate-z-[10px]" 
+                style={{ transform: 'translateZ(10px)' }}
+              >
+                <div className="w-full h-1.5 rounded-full" style={{ background: item.color, opacity: 0.9, boxShadow: `0 0 10px ${item.color}` }} />
+                <div className="w-3/4 h-1 rounded-full" style={{ background: 'rgba(255,255,255,0.4)' }} />
+                <div className="w-full h-1 rounded-full" style={{ background: 'rgba(255,255,255,0.2)' }} />
+                <div className="w-2/3 h-1 rounded-full" style={{ background: 'rgba(255,255,255,0.2)' }} />
               </div>
             </motion.div>
           ))}
@@ -308,7 +354,7 @@ export default function LandingPage() {
             <br />
             <span
               style={{
-                background: 'linear-gradient(135deg, var(--accent) 0%, #04b490 50%, var(--violet) 100%)',
+                background: 'linear-gradient(135deg, #ffffff 0%, #888888 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
                 backgroundClip: 'text',
@@ -341,12 +387,12 @@ export default function LandingPage() {
               onClick={() => setShowLogin(true)}
               className="btn text-sm font-bold py-3.5 px-8 rounded-xl"
               style={{
-                background: 'linear-gradient(135deg, var(--accent), #04b490)',
-                color: 'white',
-                boxShadow: '0 4px 20px rgba(26,115,232,0.3)',
+                background: 'white',
+                color: 'black',
+                boxShadow: '0 4px 30px rgba(255,255,255,0.15)',
                 border: 'none',
               }}
-              whileHover={{ scale: 1.04, boxShadow: '0 8px 32px rgba(26,115,232,0.4)' }}
+              whileHover={{ scale: 1.04, boxShadow: '0 8px 40px rgba(255,255,255,0.25)' }}
               whileTap={{ scale: 0.98 }}
             >
               Start Sharing {icons.arrow}
@@ -403,7 +449,7 @@ export default function LandingPage() {
             <motion.div key={s.label} className="text-center" variants={fadeUp}>
               <div className="text-3xl md:text-4xl font-extrabold mb-1"
                 style={{
-                  background: 'linear-gradient(135deg, var(--accent), var(--violet))',
+                  background: 'linear-gradient(135deg, #ffffff, #888888)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                   backgroundClip: 'text',
@@ -644,8 +690,9 @@ export default function LandingPage() {
         <motion.div
           className="max-w-3xl mx-auto text-center rounded-3xl p-12 md:p-16 relative overflow-hidden"
           style={{
-            background: 'linear-gradient(135deg, var(--accent) 0%, #04b490 50%, var(--violet) 100%)',
-            boxShadow: '0 20px 60px rgba(26,115,232,0.2)',
+            background: 'linear-gradient(135deg, #111111 0%, #050505 100%)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.8)',
           }}
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -670,7 +717,7 @@ export default function LandingPage() {
             <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">
               Ready to join the community?
             </h2>
-            <p className="text-base text-white/80 max-w-md mx-auto mb-8">
+            <p className="text-base text-gray-400 max-w-md mx-auto mb-8">
               Start sharing your academic resources today and help build a better learning ecosystem for everyone.
             </p>
             <motion.button
@@ -678,11 +725,11 @@ export default function LandingPage() {
               className="btn text-sm font-bold py-3.5 px-10 rounded-xl"
               style={{
                 background: 'white',
-                color: 'var(--accent)',
+                color: 'black',
                 border: 'none',
-                boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                boxShadow: '0 4px 20px rgba(255,255,255,0.1)',
               }}
-              whileHover={{ scale: 1.05, boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}
+              whileHover={{ scale: 1.05, boxShadow: '0 12px 30px rgba(255,255,255,0.2)' }}
               whileTap={{ scale: 0.97 }}
             >
               Get Started — It&apos;s Free {icons.arrow}

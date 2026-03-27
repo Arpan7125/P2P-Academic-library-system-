@@ -19,6 +19,7 @@ import (
 
 	"github.com/gorilla/mux"
 
+	"p2p-library/middleware"
 	"p2p-library/models"
 	"p2p-library/services"
 )
@@ -113,9 +114,16 @@ func (h *APIHandler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Generate real JWT token
+	token, err := middleware.GenerateToken(user.ID, user.Username, user.Role)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Failed to generate authentication token")
+		return
+	}
+
 	writeSuccess(w, map[string]interface{}{
 		"user":  user,
-		"token": "demo-jwt-token-" + string(user.ID),
+		"token": token,
 	})
 }
 
@@ -505,25 +513,29 @@ func (h *APIHandler) GetPeers(w http.ResponseWriter, r *http.Request) {
 func (h *APIHandler) SetupRoutes(r *mux.Router) {
 	api := r.PathPrefix("/api").Subrouter()
 
+	// API Protected Routes
+	protected := api.PathPrefix("").Subrouter()
+	protected.Use(middleware.RequireAuth)
+
 	// Auth
 	api.HandleFunc("/auth/login", h.Login).Methods("POST")
-
-	// Users
 	api.HandleFunc("/users", h.CreateUser).Methods("POST")
+
+	// Users (Public)
 	api.HandleFunc("/users", h.GetAllUsers).Methods("GET")
 	api.HandleFunc("/users/{id}", h.GetUser).Methods("GET")
 	api.HandleFunc("/users/{id}/reputation", h.GetReputation).Methods("GET")
 	api.HandleFunc("/users/{id}/resources", h.GetUserResources).Methods("GET")
 	api.HandleFunc("/leaderboard", h.GetLeaderboard).Methods("GET")
 
-	// Resources
+	// Resources (Public & Protected)
 	api.HandleFunc("/resources", h.GetAllResources).Methods("GET")
-	api.HandleFunc("/resources", h.CreateResource).Methods("POST")
+	protected.HandleFunc("/resources", h.CreateResource).Methods("POST") // Requires Auth
 	api.HandleFunc("/resources/popular", h.GetPopularResources).Methods("GET")
 	api.HandleFunc("/resources/recent", h.GetRecentResources).Methods("GET")
 	api.HandleFunc("/resources/{id}", h.GetResource).Methods("GET")
 	api.HandleFunc("/resources/{id}/download", h.DownloadResource).Methods("GET", "POST")
-	api.HandleFunc("/resources/{id}/rate", h.RateResource).Methods("POST")
+	protected.HandleFunc("/resources/{id}/rate", h.RateResource).Methods("POST") // Requires Auth
 
 	// Search
 	api.HandleFunc("/search", h.SearchResources).Methods("GET")
@@ -536,11 +548,11 @@ func (h *APIHandler) SetupRoutes(r *mux.Router) {
 	// Peers
 	api.HandleFunc("/peers", h.GetPeers).Methods("GET")
 
-	// Admin endpoints
-	api.HandleFunc("/admin/users/{id}", h.AdminDeleteUser).Methods("DELETE")
-	api.HandleFunc("/admin/users/{id}/role", h.AdminUpdateRole).Methods("PUT")
-	api.HandleFunc("/admin/resources/{id}", h.AdminDeleteResource).Methods("DELETE")
-	api.HandleFunc("/admin/stats", h.AdminDashboardStats).Methods("GET")
+	// Admin endpoints (Protected)
+	protected.HandleFunc("/admin/users/{id}", h.AdminDeleteUser).Methods("DELETE")
+	protected.HandleFunc("/admin/users/{id}/role", h.AdminUpdateRole).Methods("PUT")
+	protected.HandleFunc("/admin/resources/{id}", h.AdminDeleteResource).Methods("DELETE")
+	protected.HandleFunc("/admin/stats", h.AdminDashboardStats).Methods("GET")
 }
 
 // ============================================================================

@@ -9,6 +9,8 @@
 package services
 
 import (
+	"fmt"
+	"p2p-library/analytics"
 	"p2p-library/errors"
 	"p2p-library/models"
 	"p2p-library/store"
@@ -18,42 +20,28 @@ import (
 // REPUTATION SERVICE
 // ============================================================================
 
-// ReputationService handles reputation-related operations
+// ReputationService handles reputation-related operations and uses WorkerPool for heavy tasks
 type ReputationService struct {
-	store *store.MemoryStore
+	store      *store.MemoryStore
+	workerPool *analytics.WorkerPool
 }
 
 // NewReputationService creates a new ReputationService
-func NewReputationService(store *store.MemoryStore) *ReputationService {
-	return &ReputationService{store: store}
+func NewReputationService(store *store.MemoryStore, wp *analytics.WorkerPool) *ReputationService {
+	return &ReputationService{store: store, workerPool: wp}
 }
 
 // ============================================================================
 // GO CONCEPT 2: CONTROL FLOW - REPUTATION CALCULATION
 // ============================================================================
 
-// CalculateReputation computes a user's reputation score
-// Formula: (Uploads × 2) - Downloads + (AvgRating × 10)
-// This is a pure function demonstrating calculation logic
-func CalculateReputation(uploads, downloads int, avgRating float64) int {
-	uploadScore := uploads * models.UploadWeight      // Uploads count double
-	downloadPenalty := downloads * models.DownloadWeight // Downloads subtract
-	ratingBonus := int(avgRating * float64(models.RatingWeight)) // Rating bonus
-	
-	score := uploadScore - downloadPenalty + ratingBonus
-	
-	// GO CONCEPT 2: Control flow with if-else for bounds
-	if score < models.LowReputation {
-		return models.LowReputation
-	}
-	
-	return score
+// CalculateReputation computes a user's reputation score USING ANALYTICS ENGINE
+func CalculateReputation(uploads, downloads int, avgRating float64, stdDev float64) int {
+	return analytics.WeightedReputationScore(uploads, downloads, avgRating, stdDev)
 }
 
 // GetClassification returns the classification for a score
-// GO CONCEPT 2: Switch statement for classification
 func GetClassificationForScore(score int) models.UserClassification {
-	// GO CONCEPT 2: Switch with expression-less form
 	switch {
 	case score > models.ContributorThreshold:
 		return models.ClassContributor
@@ -90,10 +78,13 @@ func (s *ReputationService) Calculate(userID models.UserID) (models.ReputationSc
 		return 0, err
 	}
 	
+	// Mock StdDev locally (or this would query the DB for rating variance)
+	// For demonstration, we use the user's persisted RatingStdDev
 	score := CalculateReputation(
 		user.TotalUploads,
 		user.TotalDownloads,
 		user.AverageRating,
+		user.RatingStdDev,
 	)
 	
 	return models.ReputationScore(score), nil
@@ -107,20 +98,40 @@ func (s *ReputationService) RecalculateAll() error {
 		return err
 	}
 	
-	// GO CONCEPT 2: Range loop
+	// GO CONCEPT: Concurrency via Worker Pool
+	// Dispatch a job for each user to asynchronously calculate their new metrics
+	// This prevents blocking the main thread when there are 10,000s of users.
 	for _, user := range users {
-		score := CalculateReputation(
-			user.TotalUploads,
-			user.TotalDownloads,
-			user.AverageRating,
-		)
-		
-		user.Reputation = models.ReputationScore(score)
-		user.Classification = GetClassificationForScore(score)
-		
-		if err := s.store.UpdateUser(user); err != nil {
-			// Continue with next user even if one fails
-			continue
+		if s.workerPool != nil {
+			s.workerPool.Submit(analytics.Job{
+				ID:      fmt.Sprintf("recalc-%s", user.ID),
+				Payload: user,
+				Action: func(p interface{}) error {
+					u := p.(*models.User)
+					score := CalculateReputation(
+						u.TotalUploads,
+						u.TotalDownloads,
+						u.AverageRating,
+						u.RatingStdDev,
+					)
+					
+					u.Reputation = models.ReputationScore(score)
+					u.Classification = GetClassificationForScore(score)
+					
+					return s.store.UpdateUser(u)
+				},
+			})
+		} else {
+			// Fallback if no worker pool
+			score := CalculateReputation(
+				user.TotalUploads,
+				user.TotalDownloads,
+				user.AverageRating,
+				user.RatingStdDev,
+			)
+			user.Reputation = models.ReputationScore(score)
+			user.Classification = GetClassificationForScore(score)
+			s.store.UpdateUser(user)
 		}
 	}
 	
